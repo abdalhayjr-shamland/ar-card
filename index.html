@@ -1,97 +1,28 @@
-<!doctype html>
-<html lang="ar">
-  <head>
-    <meta charset="utfa-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>AR Image Card</title>
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+  <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+</head>
 
-    <!-- A-Frame -->
-    <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+<body style="margin: 0; overflow: hidden;">
+  <a-scene embedded arjs>
+    
+    <!-- استخدام ماركر Hiro الجاهز -->
+    <a-marker preset="hiro">
+      
+      <!-- الصورة التي ستظهر -->
+      <a-plane 
+        src="./image.png"
+        position="0 0.5 0"
+        rotation="-90 0 0"
+        width="1"
+        height="1">
+      </a-plane>
 
-    <style>
-      body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; }
-      .hud {
-        position: fixed; left: 12px; right: 12px; top: 12px;
-        background: rgba(0,0,0,.55); color: #fff; padding: 10px 12px;
-        border-radius: 12px; z-index: 9999; line-height: 1.35;
-      }
-      .hint { opacity: .9; font-size: 14px; }
-      .ok { display: inline-block; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.15); }
-    </style>
-  </head>
+    </a-marker>
 
-  <body>
-    <div class="hud">
-      <div><span class="ok">AR Card</span> اضغط زر Enter AR ثم <b>طَبْ</b> على الطاولة لتثبيت الصورة.</div>
-      <div class="hint">ملاحظة: أفضل شيء على Android + Chrome (لازم جهاز يدعم ARCore).</div>
-    </div>
-
-    <a-scene
-      renderer="colorManagement: true"
-      xr-mode-ui="enabled: true"
-      webxr="optionalFeatures: hit-test, dom-overlay; overlayElement: .hud"
-      ar-hit-test="target:#reticle"
-    >
-      <a-assets>
-        <img id="pic" src="./image.png" />
-      </a-assets>
-
-      <!-- Reticle يظهر مكان التثبيت -->
-      <a-entity id="reticle" visible="false">
-        <a-ring radius-inner="0.06" radius-outer="0.085" rotation="-90 0 0"></a-ring>
-      </a-entity>
-
-      <!-- الكارد (مخفي لين تثبته) -->
-      <a-plane
-        id="card"
-        visible="false"
-        width="0.35"
-        height="0.45"
-        material="src:#pic; transparent:true; alphaTest:0.05"
-        position="0 0 -1"
-      ></a-plane>
-
-      <!-- إضاءة خفيفة -->
-      <a-entity light="type: ambient; intensity: 0.9"></a-entity>
-      <a-entity light="type: directional; intensity: 0.6" position="1 2 1"></a-entity>
-
-      <a-camera></a-camera>
-    </a-scene>
-
-    <script>
-      // عند أول tap: خذ مكان الـ reticle وثبّت الكارد قدامه مع “طفو” بسيط
-      const scene = document.querySelector("a-scene");
-      const reticle = document.querySelector("#reticle");
-      const card = document.querySelector("#card");
-
-      let placed = false;
-
-      function placeCard() {
-        if (!reticle.getAttribute("visible")) return;
-
-        const pos = reticle.object3D.position;
-        const rot = reticle.object3D.rotation;
-
-        card.object3D.position.set(pos.x, pos.y + 0.12, pos.z); // يطفو شوي فوق السطح
-        card.object3D.rotation.set(rot.x, rot.y, rot.z);
-        card.setAttribute("visible", true);
-
-        // حركة طفيفة (hover)
-        card.setAttribute("animation__float", {
-          property: "position",
-          dir: "alternate",
-          dur: 1200,
-          easing: "easeInOutSine",
-          loop: true,
-          to: `${pos.x} ${pos.y + 0.14} ${pos.z}`
-        });
-
-        placed = true;
-      }
-
-      scene.addEventListener("click", () => {
-        if (!placed) placeCard();
-      });
-    </script>
-  </body>
+    <a-entity camera></a-entity>
+  </a-scene>
+</body>
 </html>
